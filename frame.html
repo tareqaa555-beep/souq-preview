@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>إطار التحقق ٣٩٠×٨٤٤</title>
+<style>
+  html,body{margin:0;background:#0f1115}
+  #wrap{width:390px;height:844px;overflow:hidden;background:#fff}
+  iframe{width:390px;height:844px;border:0;display:block}
+  #panel{position:fixed;left:820px;top:10px;width:440px;font:12px/1.5 monospace;color:#0f0;background:#000;padding:8px}
+  #cmd{width:420px}
+  #out{max-height:520px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:6px 0 0}
+</style>
+</head>
+<body>
+<div id="wrap"><iframe id="f" src="/public/bprev/index.html#/home"></iframe></div>
+<div id="panel">
+  <input id="cmd" value="{}">
+  <button id="run">run</button>
+  <pre id="out"></pre>
+</div>
+<script>
+var ifr = document.getElementById('f');
+document.documentElement.setAttribute('data-harness', 'on');
+window.__frameWin = ifr.contentWindow;
+function app() { return ifr.contentWindow; }
+function doc() { return ifr.contentDocument; }
+function q(s) { return doc().querySelector(s); }
+function qa(s) { return doc().querySelectorAll(s); }
+function r2(n) { return Math.round(n); }
+function txt(e) { return e ? String(e.textContent || '').replace(/\s+/g, ' ').trim() : null; }
+
+var OP = {};
+
+OP.metrics = function () {
+  var w = app(), d = doc(), de = d.documentElement;
+  var cb = q('.cartbar');
+  var rows = qa('.rowitem');
+  var lastRow = rows.length ? rows[rows.length - 1].getBoundingClientRect() : null;
+  var tab = q('.tabbar');
+  var priceEl = q('.rowitem .pline b') || q('.dcard .price b');
+  var rowEl = q('.rowitem');
+  var dealEl = q('.dcard');
+  var catEl = q('.cat4');
+  var secs = [].slice.call(d.querySelectorAll('#view > *')).map(function (e) {
+    return (e.id || String(e.className || '').split(' ')[0] || e.tagName);
+  });
+  return {
+    ok: true,
+    hash: w.location.hash,
+    errs: (w.__errs || []).slice(0, 8),
+    vw: de.clientWidth, sw: de.scrollWidth,
+    overflow: de.scrollWidth > de.clientWidth,
+    deals: qa('.dcard').length, cats4: qa('.cat4').length, rows: qa('.rowitem').length, cards: qa('.pcard').length,
+    sections: secs,
+    cartbar: txt(cb),
+    cartbarShown: cb ? !!cb.offsetHeight : false,
+    cartbarTop: cb ? r2(cb.getBoundingClientRect().top) : null,
+    tabbarTop: tab ? r2(tab.getBoundingClientRect().top) : null,
+    lastRowBottom: lastRow ? r2(lastRow.bottom) : null,
+    lastRowCovered: (cb && lastRow) ? (lastRow.bottom > cb.getBoundingClientRect().top) : null,
+    priceFont: priceEl ? w.getComputedStyle(priceEl).fontSize : null,
+    priceColor: priceEl ? w.getComputedStyle(priceEl).color : null,
+    rowRadius: rowEl ? w.getComputedStyle(rowEl).borderRadius : null,
+    dealWidth: dealEl ? r2(dealEl.getBoundingClientRect().width) : null,
+    catCols: catEl ? String(w.getComputedStyle(catEl.parentNode).gridTemplateColumns).split(' ').length : null,
+    rowImg: (function () { var i = q('.rowitem .ph'); return i ? r2(i.getBoundingClientRect().width) + 'x' + r2(i.getBoundingClientRect().height) : null; })(),
+    appbarH: (function () { var a = d.getElementById('appbar'); return a ? r2(a.getBoundingClientRect().height) : null; })(),
+    searchH: (function () { var s = q('.searchbar'); return s ? r2(s.getBoundingClientRect().height) : null; })(),
+    mic: qa('.searchbar .mic').length,
+    bodyFont: w.getComputedStyle(d.body).fontSize,
+    scrollY: r2(w.scrollY || 0),
+    docH: de.scrollHeight, winH: w.innerHeight
+  };
+};
+
+OP.click = function (a) {
+  var el = a.sel ? q(a.sel) : null;
+  if (!el) return { ok: false, err: 'no element ' + a.sel };
+  el.click();
+  return { ok: true, clicked: a.sel };
+};
+
+OP.clickN = function (a) {
+  var els = qa(a.sel);
+  if (!els.length) return { ok: false, err: 'no elements ' + a.sel };
+  var i = a.i || 0;
+  if (!els[i]) return { ok: false, err: 'index ' + i + ' of ' + els.length };
+  els[i].click();
+  return { ok: true, clicked: a.sel + '[' + i + ']', count: els.length };
+};
+
+OP.hash = function (a) { app().location.hash = a.h; return { ok: true, hash: a.h }; };
+OP.scroll = function (a) { app().scrollTo(0, Number(a.y) || 0); return { ok: true, y: r2(app().scrollY || 0) }; };
+OP.scrollBottom = function () { app().scrollTo(0, doc().documentElement.scrollHeight); return { ok: true, y: r2(app().scrollY || 0) }; };
+OP.eval = function (a) { try { return { ok: true, val: String(app().eval(a.js)) }; } catch (e) { return { ok: false, err: String(e) }; } };
+OP.ui = function (a) { document.getElementById('panel').style.display = a.hide ? 'none' : 'block'; return { ok: true }; };
+OP.text = function (a) { var e = q(a.sel); return { ok: !!e, text: txt(e) }; };
+OP.addTwo = function () {
+  var els = qa('.rowitem .plus');
+  if (els.length < 2) return { ok: false, err: 'need 2 plus buttons, got ' + els.length };
+  els[0].click(); els[1].click();
+  return { ok: true, note: 'clicked two add buttons' };
+};
+
+document.getElementById('run').addEventListener('click', function () {
+  var a = {};
+  try { a = JSON.parse(document.getElementById('cmd').value || '{}'); } catch (e) { }
+  var fn = OP[a.op];
+  var res = fn ? fn(a) : { ok: false, err: 'unknown op ' + a.op };
+  document.getElementById('out').textContent = JSON.stringify(res, null, 1);
+});
+</script>
+</body>
+</html>
