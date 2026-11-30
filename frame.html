@@ -13,7 +13,7 @@
 </style>
 </head>
 <body>
-<div id="wrap"><iframe id="f" src="/public/bprev/index.html#/home"></iframe></div>
+<div id="wrap"><iframe id="f" src="index.html#/home"></iframe></div>
 <div id="panel">
   <input id="cmd" value="{}">
   <button id="run">run</button>
@@ -106,8 +106,13 @@ OP.addTwo = function () {
 document.getElementById('run').addEventListener('click', function () {
   var a = {};
   try { a = JSON.parse(document.getElementById('cmd').value || '{}'); } catch (e) { }
-  var fn = OP[a.op];
-  var res = fn ? fn(a) : { ok: false, err: 'unknown op ' + a.op };
+  var res;
+  try {
+    var fn = OP[a.op];
+    res = fn ? fn(a) : { ok: false, err: 'unknown op ' + a.op };
+  } catch (e) {
+    res = { ok: false, err: 'threw: ' + (e && e.message ? e.message : e) };
+  }
   document.getElementById('out').textContent = JSON.stringify(res, null, 1);
 });
 </script>
