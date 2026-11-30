@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#6B4226">
+<meta name="format-detection" content="telephone=no">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+  <title>سوق باب اليمن</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="splash">
+  <div class="splash-pattern"></div>
+  <div class="mark" id="splashMark"></div>
+  <div class="word">سوق باب اليمن<small>من قلب اليمن إلى بابك</small></div>
+  <div class="loader"><i></i></div>
+  <div class="foot">الدفع عند الاستلام</div>
+</div>
+<div id="offline" class="offline" hidden></div>
+<div id="app">
+  <header id="appbar" class="appbar"></header>
+  <main id="view" class="view"></main>
+  <div id="cartbar"></div>
+  <nav id="tabbar" class="tabbar"></nav>
+</div>
+<div id="welcome" class="welcome" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="modal" class="modal" hidden></div>
+<script>window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String((e&&e.message)||e));});window.addEventListener('unhandledrejection',function(e){window.__errs.push('rejection: '+String((e&&e.reason&&e.reason.message)||(e&&e.reason)));});(function(){var ce=console.error;console.error=function(){try{window.__errs.push('console.error: '+Array.prototype.join.call(arguments,' '));}catch(_){}ce.apply(console,arguments);};})();</script>
+<script src="seed.js"></script>
+<script src="sby-api.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
